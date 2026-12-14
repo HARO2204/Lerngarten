@@ -1,9 +1,9 @@
 const MathMix=(()=>{
-const types={add:'Plusaufgaben',sub:'Minusaufgaben',mul:'Malaufgaben',stem:'Stammaufgaben · 1×, 2×, 5×, 10×',branch:'Astaufgaben aus Stammaufgaben',branchDots:'Einmaleins verstehen · Punktefelder',div:'Geteiltaufgaben',mulGap:'Malaufgaben mit Lücke',divGap:'Geteiltaufgaben mit Lücke',dots:'Punktebilder · Malrechnen',family:'Aufgabenfamilien · Mal und Geteilt',jumps:'Malrechnen am Zahlenstrahl',missing:'Ergänzungsaufgaben',neighbors:'Nachbarzahlen',sequence:'Zahlenfolgen',snake:'Kopfrechenschlangen',house:'Mathehäuser',pyramid:'Zahlenpyramiden',lovers:'Verliebte Zahlen · zur 10',story:'Sachaufgaben · Plus und Minus',mulStory:'Malgeschichten',shareStory:'Geteiltgeschichten · Verteilen',groupStory:'Geteiltgeschichten · Gruppen bilden'};
-const defaults=()=>({version:1,max:100,level:2,seed:1,shuffle:false,answerSnake:false,fontScale:1,gapPosition:'mixed',gapDots:false,tables:[2,4,5],counts:{add:4,sub:4,mul:2,div:2,stem:0,branch:0,branchDots:0,mulGap:0,divGap:0,dots:0,family:0,jumps:0,missing:2,neighbors:0,sequence:0,snake:1,house:1,pyramid:1,lovers:0,story:0,mulStory:0,shareStory:0,groupStory:0}});
+const types={add:'Plusaufgaben',sub:'Minusaufgaben',mul:'Malaufgaben',stem:'Stammaufgaben · 1×, 2×, 5×, 10×',branch:'Astaufgaben aus Stammaufgaben',branchDots:'Einmaleins verstehen · Punktefelder',div:'Geteiltaufgaben',shareDots:'Teilen verstehen · Verteilen',groupDots:'Teilen verstehen · Gruppen bilden',mulGap:'Malaufgaben mit Lücke',divGap:'Geteiltaufgaben mit Lücke',dots:'Punktebilder · Malrechnen',family:'Aufgabenfamilien · Mal und Geteilt',jumps:'Malrechnen am Zahlenstrahl',missing:'Ergänzungsaufgaben',neighbors:'Nachbarzahlen',sequence:'Zahlenfolgen',snake:'Kopfrechenschlangen',house:'Mathehäuser',pyramid:'Zahlenpyramiden',lovers:'Verliebte Zahlen · zur 10',story:'Sachaufgaben · Plus und Minus',mulStory:'Malgeschichten',shareStory:'Geteiltgeschichten · Verteilen',groupStory:'Geteiltgeschichten · Gruppen bilden'};
+const defaults=()=>({version:1,max:100,level:2,seed:1,shuffle:false,answerSnake:false,fontScale:1,gapPosition:'mixed',gapDots:false,tables:[2,4,5],counts:{add:4,sub:4,mul:2,div:2,stem:0,branch:0,branchDots:0,shareDots:0,groupDots:0,mulGap:0,divGap:0,dots:0,family:0,jumps:0,missing:2,neighbors:0,sequence:0,snake:1,house:1,pyramid:1,lovers:0,story:0,mulStory:0,shareStory:0,groupStory:0}});
 function normalize(s){
 if(!s||typeof s!=='object'||!s.counts||typeof s.counts!=='object')return s;
-return {...s,gapPosition:s.gapPosition===undefined?'mixed':s.gapPosition,gapDots:s.gapDots===undefined?false:s.gapDots,fontScale:s.fontScale===undefined?1:s.fontScale,answerSnake:s.answerSnake===undefined?false:s.answerSnake,tables:s.tables===undefined?[2,4,5]:s.tables,counts:{mul:0,div:0,stem:0,branch:0,branchDots:0,mulGap:0,divGap:0,dots:0,family:0,jumps:0,mulStory:0,shareStory:0,groupStory:0,...s.counts}};
+return {...s,gapPosition:s.gapPosition===undefined?'mixed':s.gapPosition,gapDots:s.gapDots===undefined?false:s.gapDots,fontScale:s.fontScale===undefined?1:s.fontScale,answerSnake:s.answerSnake===undefined?false:s.answerSnake,tables:s.tables===undefined?[2,4,5]:s.tables,counts:{mul:0,div:0,stem:0,branch:0,branchDots:0,shareDots:0,groupDots:0,mulGap:0,divGap:0,dots:0,family:0,jumps:0,mulStory:0,shareStory:0,groupStory:0,...s.counts}};
 }
 function valid(s){s=normalize(s);return !!s&&s.version===1&&[10,20,50,100,1000].includes(s.max)&&[1,2,3].includes(s.level)&&Number.isInteger(s.seed)&&typeof s.shuffle==='boolean'&&typeof s.answerSnake==='boolean'&&typeof s.gapDots==='boolean'&&['a','b','result','mixed'].includes(s.gapPosition)&&[1,1.2,1.4].includes(s.fontScale)&&Array.isArray(s.tables)&&s.tables.length>0&&s.tables.every(n=>Number.isInteger(n)&&n>=1&&n<=10)&&new Set(s.tables).size===s.tables.length&&s.counts&&Object.keys(s.counts).every(k=>Object.hasOwn(types,k))&&Object.keys(types).every(k=>Number.isInteger(s.counts[k])&&s.counts[k]>=0&&s.counts[k]<=20)&&Object.values(s.counts).reduce((a,n)=>a+n,0)>=1&&Object.values(s.counts).reduce((a,n)=>a+n,0)<=60}
 function build(s){s=normalize(s);if(s&&Array.isArray(s.tables)&&s.tables.length===0)throw Error('Wähle mindestens eine Einmaleinsreihe.');if(!valid(s))throw Error('Wähle insgesamt 1 bis 60 Aufgaben, je Aufgabenart höchstens 20.');let seed=s.seed;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},int=(a,b)=>a+Math.floor(random()*(b-a+1)),pick=a=>a[int(0,a.length-1)],tasks=[];
@@ -11,7 +11,7 @@ const facts=[];
 for(const table of s.tables)for(let factor=1;factor<=10;factor++){
 if(table*factor<=s.max)facts.push({table,factor});
 }
-if((s.counts.mul||s.counts.div||s.counts.mulGap||s.counts.divGap||s.counts.dots||s.counts.family||s.counts.jumps||s.counts.mulStory||s.counts.shareStory||s.counts.groupStory)&&!facts.length)throw Error('Für diese Reihen ist der Zahlenraum zu klein. Wähle einen größeren Zahlenraum oder eine kleinere Reihe.');
+if((s.counts.mul||s.counts.div||s.counts.mulGap||s.counts.divGap||s.counts.dots||s.counts.family||s.counts.jumps||s.counts.mulStory||s.counts.shareStory||s.counts.groupStory||s.counts.shareDots||s.counts.groupDots)&&!facts.length)throw Error('Für diese Reihen ist der Zahlenraum zu klein. Wähle einen größeren Zahlenraum oder eine kleinere Reihe.');
 const stemFactors=[1,2,5,10];
 const branchPlans={
 3:{left:1,right:2,operation:'+'},
@@ -42,6 +42,13 @@ t.correctOption=0;
 if(int(0,1)){t.options.reverse();t.correctOption=1;}
 }
 
+}
+
+if(type==='shareDots'||type==='groupDots'){
+const {factor,table}=pick(facts),total=factor*table,share=type==='shareDots';
+Object.assign(t,{a:total,b:table,result:factor,op:':',slot:'result',pictureGroups:share?table:factor,pictureItems:share?factor:table});
+t.question=share?'Verteile '+total+(total===1?' Punkt':' Punkte')+' gleichmäßig auf '+table+' Teller. Wie viele Punkte kommen auf jeden Teller?':'Du hast '+total+(total===1?' Punkt.':' Punkte.')+' Lege je '+table+(table===1?' Punkt':' Punkte')+' auf einen Teller. Wie viele Teller brauchst du?';
+t.response=share?'Auf jedem Teller '+(factor===1?'liegt 1 Punkt.':'liegen '+factor+' Punkte.'):'Ich brauche '+factor+' Teller.';
 }
 
 if(type==='family'){
@@ -118,7 +125,7 @@ p.circle(position.x,position.y,17,'#edf3e5');
 p.text(position.x,position.y+5,position.value,13,true,'#203d36','middle');
 }
 }
-function pages(model,solutions=false,title='Mein Mathe-Mix'){const hasStem=model.tasks.some(t=>t.type==='stem'||t.type==='branch'||t.type==='branchDots'),hasDotTasks=model.tasks.some(t=>t.type==='branchDots'),hasStemTasks=model.tasks.some(t=>t.type==='stem');const all=[],s=model.s,scale=s.fontScale||1,subtitle='Zahlenraum 0 bis '+s.max+' · '+['Mit viel Hilfe','Mit wenig Hilfe','Selbstständig'][s.level-1];for(const answer of solutions?[false,true]:[false]){let p=MathA4.page(title,subtitle,{solution:answer}),y=151,pending=0,col=0,pageNumber=1,pageValues=[];const contentBottom=s.answerSnake?640:750;function explainStem(){if(hasStem){
+function pages(model,solutions=false,title='Mein Mathe-Mix'){if(title==='Mein Mathe-Mix'&&model.tasks.every(t=>['shareDots','groupDots'].includes(t.type)))title='Teilen verstehen · Punktebilder';const hasStem=model.tasks.some(t=>t.type==='stem'||t.type==='branch'||t.type==='branchDots'),hasDotTasks=model.tasks.some(t=>t.type==='branchDots'),hasStemTasks=model.tasks.some(t=>t.type==='stem');const all=[],s=model.s,scale=s.fontScale||1,subtitle='Zahlenraum 0 bis '+s.max+' · '+['Mit viel Hilfe','Mit wenig Hilfe','Selbstständig'][s.level-1];for(const answer of solutions?[false,true]:[false]){let p=MathA4.page(title,subtitle,{solution:answer}),y=151,pending=0,col=0,pageNumber=1,pageValues=[];const contentBottom=s.answerSnake?640:750;function explainStem(){if(hasStem){
 if(hasDotTasks){
 p.text(40,151,'Einmaleins verstehen · Punktefelder',12,true);
 p.para(40,174,'Stammaufgaben: 1×, 2×, 5×, 10×. Astaufgaben: 3×, 4×, 6×, 7×, 8×, 9×.',515,11);
@@ -126,7 +133,7 @@ const instruction=s.level===1?'Verbinde jedes Punktefeld mit dem passenden Reche
 y=p.para(40,197,instruction,515,10.5,false,1.3)+15;
 }else{if(hasStemTasks)p.text(40,151,'Rechne die Stammaufgaben.',12,true);p.para(40,hasStemTasks?174:151,'Stammaufgaben: 1×, 2×, 5×, 10×. Astaufgaben: 3×, 4×, 6×, 7×, 8×, 9×.',515,11);y=hasStemTasks?209:186}
 }}explainStem();function flush(){if(col){y+=pending+14;col=0;pending=0}}function finish(){flush();if(s.answerSnake)solutionSnake(p,pageValues,s.seed+pageNumber);p.text(40,774,answer?'Lösungen zum selben Aufgabenblatt.':'___ Ich habe meine Ergebnisse überprüft.',9);all.push(p.finish())}function newPage(){finish();pageNumber++;p=MathA4.page(title,subtitle,{solution:answer,continuation:true});y=151;pending=0;col=0;pageValues=[];explainStem()}
-for(const t of model.tasks){const full=scale>1||['snake','sequence','story','family','jumps','mulStory','shareStory','groupStory','branch','branchDots'].includes(t.type),baseHeight=t.type==='branchDots'?250:t.type==='branch'?204:['mulStory','shareStory','groupStory'].includes(t.type)?MathA4.wrap(t.question,515/scale,13).length*18.2+224:['mulGap','divGap'].includes(t.type)&&s.gapDots?244:t.type==='jumps'?228:t.type==='family'?246:t.type==='dots'?244:t.type==='snake'?100:t.type==='sequence'?66:t.type==='house'?191:t.type==='pyramid'?160:t.type==='lovers'?131:t.type==='story'?MathA4.wrap(t.index+'. '+t.question,515/scale,12.5).length*17.5+82:64,height=baseHeight*scale;if(full)flush();if(y+height>contentBottom)newPage();if(['add','sub','mul','div','mulGap','divGap','dots','missing','stem','branch','branchDots'].includes(t.type))pageValues.push(t.slot==='a'?t.a:t.slot==='b'?t.b:t.result);const x=40+(full?0:col*265),w=(full?515:250)/scale;p.beginGroup(x,y,scale);const titles={add:'Rechne plus.',sub:'Rechne minus.',mul:'Rechne mal.',stem:'',branchDots:'',branch:'Baue die Astaufgabe aus Stammaufgaben.',div:'Rechne geteilt.',mulGap:'Ergänze die Malaufgabe.',divGap:'Ergänze die Geteiltaufgabe.',dots:'Zähle die Reihen und rechne mal.',family:'Finde die Aufgabenfamilie.',jumps:'Rechne mit gleich großen Sprüngen.',missing:'Ergänze.',neighbors:'Vorher und nachher.',sequence:'Setze die Folge fort.',snake:'Rechne im Kopf weiter.',house:'Jede Etage ergibt die Dachzahl.',pyramid:'Oben steht die Summe der zwei Steine darunter.',lovers:'Zusammen sind wir 10.',story:'Lies und rechne.',mulStory:'Lies die Malgeschichte.',shareStory:'Verteile gleichmäßig.',groupStory:'Bilde gleich große Gruppen.'};p.para(x,y,t.index+'.'+(titles[t.type]?' '+titles[t.type]:''),w,t.type==='pyramid'?10.5:11.5,true,1.25);
+for(const t of model.tasks){const full=scale>1||['snake','sequence','story','family','jumps','mulStory','shareStory','groupStory','branch','branchDots','shareDots','groupDots'].includes(t.type),baseHeight=['shareDots','groupDots'].includes(t.type)?MathA4.wrap(t.question,515/scale,12).length*16.8+246:t.type==='branchDots'?250:t.type==='branch'?204:['mulStory','shareStory','groupStory'].includes(t.type)?MathA4.wrap(t.question,515/scale,13).length*18.2+224:['mulGap','divGap'].includes(t.type)&&s.gapDots?244:t.type==='jumps'?228:t.type==='family'?246:t.type==='dots'?244:t.type==='snake'?100:t.type==='sequence'?66:t.type==='house'?191:t.type==='pyramid'?160:t.type==='lovers'?131:t.type==='story'?MathA4.wrap(t.index+'. '+t.question,515/scale,12.5).length*17.5+82:64,height=baseHeight*scale;if(full)flush();if(y+height>contentBottom)newPage();if(['add','sub','mul','div','mulGap','divGap','dots','missing','stem','branch','branchDots','shareDots','groupDots'].includes(t.type))pageValues.push(t.slot==='a'?t.a:t.slot==='b'?t.b:t.result);const x=40+(full?0:col*265),w=(full?515:250)/scale;p.beginGroup(x,y,scale);const titles={add:'Rechne plus.',sub:'Rechne minus.',mul:'Rechne mal.',stem:'',branchDots:'',shareDots:'Verteilen',groupDots:'Gruppen bilden',branch:'Baue die Astaufgabe aus Stammaufgaben.',div:'Rechne geteilt.',mulGap:'Ergänze die Malaufgabe.',divGap:'Ergänze die Geteiltaufgabe.',dots:'Zähle die Reihen und rechne mal.',family:'Finde die Aufgabenfamilie.',jumps:'Rechne mit gleich großen Sprüngen.',missing:'Ergänze.',neighbors:'Vorher und nachher.',sequence:'Setze die Folge fort.',snake:'Rechne im Kopf weiter.',house:'Jede Etage ergibt die Dachzahl.',pyramid:'Oben steht die Summe der zwei Steine darunter.',lovers:'Zusammen sind wir 10.',story:'Lies und rechne.',mulStory:'Lies die Malgeschichte.',shareStory:'Verteile gleichmäßig.',groupStory:'Bilde gleich große Gruppen.'};p.para(x,y,t.index+'.'+(titles[t.type]?' '+titles[t.type]:''),w,t.type==='pyramid'?10.5:11.5,true,1.25);
 if(['add','sub','mul','div','mulGap','divGap','missing','stem'].includes(t.type)){const text=(t.slot==='a'&&!answer?'____':t.a)+' '+t.op+' '+(t.slot==='b'&&!answer?'____':t.b)+' = '+(t.slot==='result'&&!answer?'____':t.result);p.text(x,y+(['mulGap','divGap'].includes(t.type)&&s.gapDots?231:39),text,Math.min(19,w/Math.max(1,MathA4.width(text,1))),false)}
 if(t.type==='branch'){
 const {left,right,operation}=t.plan;
@@ -144,6 +151,41 @@ const first=answer||s.level<3?left:'___',second=answer||s.level<3?right:'___';
 p.text(x+15,y+138,t.a+' · '+t.b+' = '+first+' · '+t.b+' '+operation+' '+second+' · '+t.b,16);
 p.text(x+15,y+166,'= '+(answer?leftResult:'___')+' '+operation+' '+(answer?rightResult:'___')+' = '+(answer?t.result:'___'),17,true);
 if(answer&&s.level===3)p.para(x+15,y+192,'Auch andere passende Zerlegungen mit Stammaufgaben gelten.',w-30,10);
+}
+
+if(t.type==='shareDots'||t.type==='groupDots'){
+const share=t.type==='shareDots',picY=p.para(x,y+25,t.question,w,12)+8;
+const shown=answer||s.level===1,emptyPlates=!answer&&s.level===2&&share;
+const plateColumns=5,cellWidth=w/plateColumns;
+if(shown||emptyPlates){
+for(let group=0;group<t.pictureGroups;group++){
+const cx=x+(group%plateColumns+.5)*cellWidth,cy=picY+27+Math.floor(group/plateColumns)*56;
+p.circle(cx,cy,23,'#edf3e5');
+p.path('M '+(cx-23)+' '+cy+' a 23 23 0 1 0 46 0 a 23 23 0 1 0 -46 0','#728c65',.8);
+if(shown)for(let item=0;item<t.pictureItems;item++){
+const row=Math.floor(item/5),rowCount=Math.min(5,t.pictureItems-row*5),col=item%5;
+p.circle(cx+(col-(rowCount-1)/2)*7.5,cy+(row-(Math.ceil(t.pictureItems/5)-1)/2)*10,2.4,'#345e48');
+}
+}
+}else if(s.level===2){
+const columns=Math.min(t.a,t.b*Math.floor(10/t.b)),left=x+w/2-(columns-1)*11/2;
+for(let item=0;item<t.a;item++)p.circle(left+(item%columns)*11,picY+10+Math.floor(item/columns)*11,2.8,'#345e48');
+}else{
+const left=x+6,gridWidth=w-12,gridHeight=112;
+p.rect(left,picY,gridWidth,gridHeight,'white','#b7c3b0');
+for(let xx=left+14;xx<left+gridWidth;xx+=14)p.line(xx,picY,xx,picY+gridHeight,'#e1e6dc',.5);
+for(let yy=picY+14;yy<picY+gridHeight;yy+=14)p.line(left,yy,left+gridWidth,yy,'#e1e6dc',.5);
+}
+let caption=share?'Die Kreise zeigen die Teller.':'Jeder Teller bildet eine Gruppe.';
+if(!answer&&s.level===2)caption=share?'Zeichne die Punkte gleichmäßig auf die Teller.':'Kreise immer '+t.b+(t.b===1?' Punkt ein.':' Punkte ein.');
+if(!answer&&s.level===3)caption=share?'Zeichne die Teller und verteile die Punkte gleichmäßig.':'Zeichne die Punkte und fasse sie zu gleichen Gruppen zusammen.';
+p.para(x,picY+123,caption,w,10.5);
+const division=t.a+' : '+t.b+' = '+(answer?t.result:'___');
+const multiplication=share?t.b+' · '+(answer?t.result:'___')+' = '+t.a:(answer?t.result:'___')+' · '+t.b+' = '+t.a;
+const fit=(yy,label)=>p.text(x,yy,label,Math.min(16,w/Math.max(1,MathA4.width(label,1))),true);
+fit(picY+151,'Geteilt: '+division);
+fit(picY+179,'Malprobe: '+multiplication);
+p.para(x,picY+209,answer?t.response:share?'Auf jedem Teller liegen ___ Punkte.':'Ich brauche ___ Teller.',w,12);
 }
 
 if(t.type==='branchDots'){
